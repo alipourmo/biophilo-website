@@ -1,0 +1,7 @@
+<?php
+
+// Copy to app.local.php and set the public HTTPS origin or application root for canonical URLs/sitemaps.
+return [
+    'url' => 'https://your-domain.example',
+    'debug' => false,
+];

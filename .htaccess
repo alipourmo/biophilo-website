@@ -1,0 +1,16 @@
+# Keep private application files out of public responses when this folder is the document root.
+<IfModule mod_authz_core.c>
+    <FilesMatch "^(README\.md|DEPLOYMENT\.md)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^(README\.md|DEPLOYMENT\.md)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:app|config|core|database|resources|routes|storage|scripts)(?:/|$) - [F,L]
+</IfModule>

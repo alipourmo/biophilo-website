@@ -1,0 +1,12 @@
+.git/
+.DS_Store
+config/*.local.php
+storage/*.sqlite
+storage/setup.lock
+storage/setup-race.lock
+storage/logs/*.log
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+biophilo-deploy.zip
+*.zip

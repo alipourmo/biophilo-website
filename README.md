@@ -29,6 +29,39 @@ Biophilo is a Persian-first, RTL Life Sciences platform built with **PHP 8.2+ an
 
 PHP with PDO SQLite is enough for the optional development driver. This does not replace the MySQL installation path.
 
+## Run locally in Docker (development)
+
+The repository includes a Docker Compose stack for local development:
+
+- PHP 8.3 with PDO MySQL, served by PHP's built-in development server
+- MySQL 8.0, initialized from `database/schema.sql` and `database/seed.sql`
+- The project directory bind-mounted, so edits appear on the next page refresh
+- `APP_DEBUG=true` and an explicit development PHP configuration
+
+Prerequisite: Docker Desktop or Docker Engine with Docker Compose v2.
+
+```bash
+docker compose up -d --build
+```
+
+The first start seeds MySQL and can take a little while. Then open:
+
+- Site: http://localhost:8001
+- First-time administrator setup: http://localhost:8001/setup.php
+- Admin: http://localhost:8001/admin
+
+Create the first administrator through `setup.php` (username, display name, and a password of at least 12 characters). No administrator is included with the demo seed.
+
+Useful commands:
+
+```bash
+docker compose ps
+docker compose logs -f app
+docker compose down
+```
+
+To reset the local database and rerun the seed, stop the stack with `docker compose down -v`, remove `storage/setup.lock`, and start it again with `docker compose up -d --build`. The seed files run only when the `db_data` volume is created for the first time. The MySQL port is not exposed on the host; use `docker compose exec db mysql -ubiophilo -pbiophilo_dev_password biophilo` for direct database access. The credentials and bind-mounted server are intended for local development only.
+
 ## Directory map
 
 ```text

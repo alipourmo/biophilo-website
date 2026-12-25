@@ -1,0 +1,9 @@
+.git
+.gitignore
+.DS_Store
+*.zip
+config/*.local.php
+storage/*.sqlite
+storage/logs/*.log
+storage/setup.lock
+storage/setup-race.lock

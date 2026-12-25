@@ -1,6 +1,8 @@
 -- Biophilo initial Persian demo content. Import into a fresh installation.
 -- Community profiles and instructor names are intentionally marked as samples.
 
+SET NAMES utf8mb4;
+
 INSERT INTO categories (id, parent_id, name, slug, description, scope, display_order, is_active) VALUES
 (1, NULL, 'ژنتیک', 'genetics', 'مفاهیم انتقال صفات، تنوع ژنتیکی و تحلیل داده‌های ژنتیکی.', 'science', 10, 1),
 (2, NULL, 'ژنومیک', 'genomics', 'مطالعه ژنوم، توالی‌یابی و تحلیل داده‌های ژنومی.', 'science', 20, 1),

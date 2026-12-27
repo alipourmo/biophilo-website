@@ -115,4 +115,13 @@ INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES
 ('footer_about', 'Biophilo یک پلتفرم نمایشی برای اتصال دانش، یادگیری و منابع علوم زیستی است.', CURRENT_TIMESTAMP),
 ('social_instagram', '', CURRENT_TIMESTAMP),
 ('social_linkedin', '', CURRENT_TIMESTAMP),
-('seo_defaults', 'Biophilo؛ رسانه علمی، آکادمی و منابع علوم زیستی.', CURRENT_TIMESTAMP);
+('seo_defaults', 'Biophilo؛ رسانه علمی، آکادمی و منابع علوم زیستی.', CURRENT_TIMESTAMP),
+('brand_name', 'Biophilo', CURRENT_TIMESTAMP),
+('brand_tagline', 'پل علوم زیستی', CURRENT_TIMESTAMP),
+('brand_logo', 'assets/img/biophilo-logo.png', CURRENT_TIMESTAMP),
+('brand_primary_color', '#8B5CF6', CURRENT_TIMESTAMP),
+('brand_secondary_color', '#3B82F6', CURRENT_TIMESTAMP),
+('brand_accent_color', '#B6F36B', CURRENT_TIMESTAMP),
+('brand_background_color', '#090A12', CURRENT_TIMESTAMP),
+('brand_text_color', '#F4F5FA', CURRENT_TIMESTAMP),
+('brand_font', 'kamand', CURRENT_TIMESTAMP);

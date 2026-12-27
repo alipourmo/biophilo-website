@@ -658,21 +658,38 @@ final class AdminController
 
     private function settingsForm(): void
     {
-        $keys = ['site_title', 'site_description', 'contact_email', 'footer_about', 'social_instagram', 'social_linkedin', 'seo_defaults'];
         $settings = [];
-        foreach ($keys as $key) {
-            $settings[$key] = setting($key, '');
+        foreach ($this->settingKeys() as $key) {
+            $settings[$key] = setting($key, $this->settingDefault($key));
         }
         View::page('admin.settings', [
-            'title' => 'تنظیمات سایت | Biophilo', 'description' => 'تنظیمات عمومی', 'settings' => $settings, 'adminUser' => $this->auth->user(),
+            'title' => 'تنظیمات سایت و برند | ' . Brand::name(),
+            'description' => 'تنظیمات عمومی، هویت برند، رنگ‌ها و فونت',
+            'settings' => $settings,
+            'adminUser' => $this->auth->user(),
         ], 'layouts.admin');
     }
 
     private function saveSettings(): void
     {
-        $keys = ['site_title', 'site_description', 'contact_email', 'footer_about', 'social_instagram', 'social_linkedin', 'seo_defaults'];
-        foreach ($keys as $key) {
+        $values = [];
+        foreach ($this->settingKeys() as $key) {
+            if ($key === 'brand_logo') {
+                continue;
+            }
             $value = trim((string) old($key));
+            if (in_array($key, ['brand_name', 'brand_tagline'], true)) {
+                $length = function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+                $maximum = $key === 'brand_name' ? 80 : 160;
+                if ($length > $maximum) {
+                    flash('error', 'نام یا توضیح برند بیش از حد مجاز است.');
+                    redirect('admin/settings');
+                }
+            }
+            if ($key === 'brand_name' && $value === '') {
+                flash('error', 'نام برند نمی‌تواند خالی باشد.');
+                redirect('admin/settings');
+            }
             if (in_array($key, ['social_instagram', 'social_linkedin'], true) && $value !== '' && !filter_var($value, FILTER_VALIDATE_URL)) {
                 flash('error', 'نشانی شبکه‌های اجتماعی معتبر نیست.');
                 redirect('admin/settings');
@@ -681,17 +698,136 @@ final class AdminController
                 flash('error', 'ایمیل تماس معتبر نیست.');
                 redirect('admin/settings');
             }
-            $now = date('Y-m-d H:i:s');
-            $existing = $this->db->fetch('SELECT id FROM site_settings WHERE setting_key = ?', [$key]);
-            if ($existing) {
-                $this->db->update('site_settings', ['setting_value' => $value, 'updated_at' => $now], ['id' => $existing['id']]);
-            } else {
-                $this->db->insert('site_settings', ['setting_key' => $key, 'setting_value' => $value, 'updated_at' => $now]);
+            if (in_array($key, ['brand_primary_color', 'brand_secondary_color', 'brand_accent_color', 'brand_background_color', 'brand_text_color'], true) && !Brand::isValidColor($value)) {
+                flash('error', 'رنگ‌های برند باید در قالب hexadecimal شش‌رقمی مانند #8B5CF6 باشند.');
+                redirect('admin/settings');
             }
+            if ($key === 'brand_font' && !Brand::isValidFont($value)) {
+                flash('error', 'فونت انتخاب‌شده معتبر نیست.');
+                redirect('admin/settings');
+            }
+            $values[$key] = $value;
+        }
+
+        // Validate and store a new logo before changing any settings.
+        $upload = $this->storeBrandLogo();
+        if ($upload !== null) {
+            $values['brand_logo'] = $upload['path'];
+        } elseif (!empty(old('brand_logo_reset'))) {
+            $values['brand_logo'] = Brand::DEFAULT_LOGO;
+        } else {
+            $values['brand_logo'] = Brand::logoPath();
+        }
+        $newLogoDestination = $upload['destination'] ?? null;
+
+        try {
+            $this->db->beginTransaction();
+            foreach ($values as $key => $value) {
+                $this->saveSetting($key, $value);
+            }
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            if (is_string($newLogoDestination) && $newLogoDestination !== '' && is_file($newLogoDestination)) {
+                @unlink($newLogoDestination);
+            }
+            throw $error;
         }
         unset($GLOBALS['settings']);
-        flash('success', 'تنظیمات سایت ذخیره شد.');
+        flash('success', 'تنظیمات سایت و برند ذخیره شد.');
         redirect('admin/settings');
+    }
+
+    private function settingKeys(): array
+    {
+        return array_merge(
+            ['site_title', 'site_description', 'contact_email', 'footer_about', 'social_instagram', 'social_linkedin', 'seo_defaults'],
+            array_keys(Brand::defaults())
+        );
+    }
+
+    private function settingDefault(string $key): string
+    {
+        $defaults = Brand::defaults();
+        return isset($defaults[$key]) && is_scalar($defaults[$key]) ? (string) $defaults[$key] : '';
+    }
+
+    private function saveSetting(string $key, string $value): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $existing = $this->db->fetch('SELECT id FROM site_settings WHERE setting_key = ?', [$key]);
+        if ($existing) {
+            $this->db->update('site_settings', ['setting_value' => $value, 'updated_at' => $now], ['id' => $existing['id']]);
+            return;
+        }
+        $this->db->insert('site_settings', ['setting_key' => $key, 'setting_value' => $value, 'updated_at' => $now]);
+    }
+
+    private function storeBrandLogo(): ?array
+    {
+        $file = $_FILES['brand_logo'] ?? null;
+        if ($file === null) {
+            return null;
+        }
+        if (!is_array($file) || !isset($file['error']) || !is_scalar($file['error'])) {
+            flash('error', 'فایل لوگوی برند معتبر نیست.');
+            redirect('admin/settings');
+        }
+        $error = (int) $file['error'];
+        if ($error === UPLOAD_ERR_NO_FILES) {
+            return null;
+        }
+        if ($error !== UPLOAD_ERR_OK) {
+            flash('error', 'بارگذاری لوگو انجام نشد. دوباره تلاش کنید.');
+            redirect('admin/settings');
+        }
+
+        $tmpName = $file['tmp_name'] ?? null;
+        $originalName = $file['name'] ?? null;
+        $size = $file['size'] ?? null;
+        if (!is_string($tmpName) || $tmpName === '' || !is_string($originalName) || !is_scalar($size)) {
+            flash('error', 'فایل لوگوی برند معتبر نیست.');
+            redirect('admin/settings');
+        }
+        $max = $GLOBALS['biophilo_app']['max_upload_size'];
+        if ((int) $size > $max) {
+            flash('error', 'حجم لوگو بیش از ۵ مگابایت است.');
+            redirect('admin/settings');
+        }
+
+        $mime = '';
+        if (function_exists('finfo_open')) {
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmpName) ?: '';
+        } elseif (function_exists('mime_content_type')) {
+            $mime = mime_content_type($tmpName) ?: '';
+        }
+        if ($mime === '' && function_exists('getimagesize')) {
+            $imageInfo = @getimagesize($tmpName);
+            $mime = is_array($imageInfo) ? ($imageInfo['mime'] ?? '') : '';
+        }
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $originalExtension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        if (!isset($extensions[$mime]) || !in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+            flash('error', 'فقط تصاویر JPG، PNG، WebP و GIF برای لوگو مجاز هستند.');
+            redirect('admin/settings');
+        }
+        if (function_exists('getimagesize') && !@getimagesize($tmpName)) {
+            flash('error', 'فایل لوگوی تصویر معتبری نیست.');
+            redirect('admin/settings');
+        }
+
+        $filename = bin2hex(random_bytes(12)) . '.' . $extensions[$mime];
+        $directory = $GLOBALS['biophilo_app']['base_path'] . '/public/uploads';
+        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+            flash('error', 'ساختن پوشه بارگذاری ممکن نشد.');
+            redirect('admin/settings');
+        }
+        $destination = $directory . '/' . $filename;
+        if (!move_uploaded_file($tmpName, $destination)) {
+            flash('error', 'ذخیره فایل لوگو ممکن نشد.');
+            redirect('admin/settings');
+        }
+        return ['path' => 'uploads/' . $filename, 'destination' => $destination];
     }
 
     private function config(string $resource): array

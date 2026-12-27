@@ -3,7 +3,6 @@ $flashSuccess = flash('success');
 $flashError = flash('error');
 $headerCategories = $headerCategories ?? [];
 $footerCategories = $footerCategories ?? $headerCategories;
-$ogImage = $ogImage ?? absolute_url('assets/img/placeholder.svg');
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -11,30 +10,30 @@ $ogImage = $ogImage ?? absolute_url('assets/img/placeholder.svg');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? site_name()) ?></title>
-    <meta name="description" content="<?= e($description ?? setting('site_description', 'Biophilo')) ?>">
+    <meta name="description" content="<?= e($description ?? setting('site_description', Brand::tagline())) ?>">
     <link rel="canonical" href="<?= e($canonical ?? absolute_url()) ?>">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fa_IR">
-    <meta property="og:site_name" content="Biophilo">
+    <meta property="og:site_name" content="<?= e(Brand::name()) ?>">
     <meta property="og:title" content="<?= e($title ?? site_name()) ?>">
-    <meta property="og:description" content="<?= e($description ?? setting('site_description', 'Biophilo')) ?>">
+    <meta property="og:description" content="<?= e($description ?? setting('site_description', Brand::tagline())) ?>">
     <meta property="og:url" content="<?= e($canonical ?? absolute_url()) ?>">
-    <meta property="og:image" content="<?= e($ogImage) ?>">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#090A12">
-    <link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
+    <meta property="og:image" content="<?= e(absolute_url(Brand::logoPath())) ?>">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="<?= e(Brand::primaryColor()) ?>">
+    <link rel="icon" href="<?= e(Brand::logoUrl()) ?>" type="<?= e(Brand::logoMimeType()) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-    <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => 'Biophilo', 'url' => absolute_url()], json_flags()) ?></script>
+    <link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
+    <?= View::render('components/brand_styles') ?>
+    <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => Brand::name(), 'logo' => absolute_url(Brand::logoPath()), 'url' => absolute_url()], json_flags()) ?></script>
 </head>
 <body class="<?= e($bodyClass ?? '') ?>">
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= e(url()) ?>" aria-label="Biophilo خانه">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><path d="M13 5c14 7 0 23 14 30M27 5C13 12 27 28 13 35M15 11h10M13 19h14M15 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="5" r="2" fill="currentColor"/><circle cx="27" cy="35" r="2" fill="currentColor"/></svg>
-            </span>
-            <span class="brand-copy"><strong>BIOPHILO</strong><small>پل علوم زیستی</small></span>
+        <a class="brand" href="<?= e(url()) ?>" aria-label="<?= e(Brand::name()) ?> خانه">
+            <?= View::render('components/brand_mark') ?>
+            <span class="brand-copy"><strong><?= e(Brand::name()) ?></strong><small><?= e(Brand::tagline()) ?></small></span>
         </a>
         <nav class="desktop-nav" aria-label="ناوبری اصلی">
             <a class="nav-link <?= nav_active('/') ?>" href="<?= e(url()) ?>">خانه</a>
@@ -112,7 +111,7 @@ $ogImage = $ogImage ?? absolute_url('assets/img/placeholder.svg');
 <div class="mobile-drawer" data-mobile-drawer hidden>
     <div class="drawer-backdrop" data-menu-close></div>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="منوی موبایل">
-        <div class="drawer-top"><a class="brand" href="<?= e(url()) ?>"><span class="brand-copy"><strong>BIOPHILO</strong><small>پل علوم زیستی</small></span></a><button class="icon-button" type="button" data-menu-close aria-label="بستن منو"><?= icon('close') ?></button></div>
+        <div class="drawer-top"><a class="brand" href="<?= e(url()) ?>"><?= View::render('components/brand_mark') ?><span class="brand-copy"><strong><?= e(Brand::name()) ?></strong><small><?= e(Brand::tagline()) ?></small></span></a><button class="icon-button" type="button" data-menu-close aria-label="بستن منو"><?= icon('close') ?></button></div>
         <form class="drawer-search" action="<?= e(url('search')) ?>" method="get"><?= icon('search') ?><input type="search" name="q" placeholder="جست‌وجوی علمی…" aria-label="جست‌وجو"></form>
         <nav class="drawer-nav" aria-label="ناوبری موبایل">
             <a href="<?= e(url()) ?>">خانه</a>
@@ -134,15 +133,15 @@ $ogImage = $ogImage ?? absolute_url('assets/img/placeholder.svg');
 <footer class="site-footer">
     <div class="container footer-grid">
         <div class="footer-about">
-            <a class="brand" href="<?= e(url()) ?>"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M13 5c14 7 0 23 14 30M27 5C13 12 27 28 13 35M15 11h10M13 19h14M15 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="brand-copy"><strong>BIOPHILO</strong><small>پل علوم زیستی</small></span></a>
+            <a class="brand" href="<?= e(url()) ?>"><?= View::render('components/brand_mark') ?><span class="brand-copy"><strong><?= e(Brand::name()) ?></strong><small><?= e(Brand::tagline()) ?></small></span></a>
             <p><?= e(setting('footer_about', 'دانش، مهارت‌ها و منابع علوم زیستی در یک پلتفرم یکپارچه.')) ?></p>
             <a class="footer-mail" href="mailto:<?= e(setting('contact_email', 'hello@example.com')) ?>"><?= icon('mail') ?><?= e(setting('contact_email', 'hello@example.com')) ?></a>
         </div>
         <div class="footer-column"><h3>بخش‌های اصلی</h3><a href="<?= e(url('journal')) ?>">رسانه علمی</a><a href="<?= e(url('academy')) ?>">آکادمی</a><a href="<?= e(url('resources')) ?>">منابع</a><a href="<?= e(url('community')) ?>">جامعه علمی</a><a href="<?= e(url('favorites')) ?>">نشان‌شده‌ها</a></div>
         <div class="footer-column"><h3>حوزه‌های علمی</h3><?php foreach (array_slice($footerCategories, 0, 5) as $category): ?><a href="<?= e(url('fields/' . $category['slug'])) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></div>
-        <div class="footer-column"><h3>Biophilo</h3><a href="<?= e(url('about')) ?>">درباره ما</a><a href="<?= e(url('contact')) ?>">همکاری با ما</a><a href="<?= e(url('privacy')) ?>">حریم خصوصی</a><a href="<?= e(url('terms')) ?>">شرایط استفاده</a><?php if (setting('social_instagram')): ?><a href="<?= e(setting('social_instagram')) ?>" target="_blank" rel="noopener noreferrer">اینستاگرام <?= icon('external') ?></a><?php endif; ?><?php if (setting('social_linkedin')): ?><a href="<?= e(setting('social_linkedin')) ?>" target="_blank" rel="noopener noreferrer">لینکدین <?= icon('external') ?></a><?php endif; ?></div>
+        <div class="footer-column"><h3><?= e(Brand::name()) ?></h3><a href="<?= e(url('about')) ?>">درباره ما</a><a href="<?= e(url('contact')) ?>">همکاری با ما</a><a href="<?= e(url('privacy')) ?>">حریم خصوصی</a><a href="<?= e(url('terms')) ?>">شرایط استفاده</a><?php if (setting('social_instagram')): ?><a href="<?= e(setting('social_instagram')) ?>" target="_blank" rel="noopener noreferrer">اینستاگرام <?= icon('external') ?></a><?php endif; ?><?php if (setting('social_linkedin')): ?><a href="<?= e(setting('social_linkedin')) ?>" target="_blank" rel="noopener noreferrer">لینکدین <?= icon('external') ?></a><?php endif; ?></div>
     </div>
-    <div class="container footer-bottom"><span>© <?= date('Y') ?> Biophilo. تمامی حقوق محفوظ است.</span><span class="footer-tag"><span class="status-dot"></span>ساخته‌شده برای کنجکاوی علمی</span></div>
+    <div class="container footer-bottom"><span>© <?= date('Y') ?> <?= e(Brand::name()) ?>. تمامی حقوق محفوظ است.</span><span class="footer-tag"><span class="status-dot"></span>ساخته‌شده برای کنجکاوی علمی</span></div>
 </footer>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </body>

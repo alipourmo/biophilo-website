@@ -65,6 +65,7 @@ Set `fastcgi_param SCRIPT_NAME /index.php` according to your PHP-Fpm configurati
 | Setup says schema is missing | Import `database/schema.sql` first |
 | Clean URLs return 404 | Document root is `public/`, mod_rewrite is enabled, `.htaccess` is present |
 | Upload fails | `public/uploads/` write permission, PHP upload limits, image MIME/extension |
+| `Class "Brand" not found` after the branding update | Upload `core/Brand.php` and `core/Bootstrap.php` together with all new brand components/assets; deploying only the modified layouts is incomplete |
 | Setup remains available | An administrator already exists or `storage/setup.lock` is present; inspect both securely |
 | Canonical/sitemap domain is wrong | Set `APP_URL` or `url` in `config/app.local.php` |
 

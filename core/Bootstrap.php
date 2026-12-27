@@ -14,6 +14,9 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once __DIR__ . '/Helpers.php';
+// Layouts use Brand while rendering both normal and error pages. Load it
+// explicitly so view rendering does not depend on autoload timing.
+require_once __DIR__ . '/Brand.php';
 
 function biophilo_bootstrap(): array
 {

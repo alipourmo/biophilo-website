@@ -34,6 +34,7 @@ $adminUser = $adminUser ?? null;
             <a href="<?= e(url('admin/categories')) ?>"><?= icon('tag') ?>دسته‌بندی‌ها</a>
             <a href="<?= e(url('admin/tags')) ?>"><?= icon('tag') ?>برچسب‌ها</a>
             <a href="<?= e(url('admin/media')) ?>"><?= icon('upload') ?>کتابخانه رسانه</a>
+            <a class="<?= nav_active('/admin/messages') ?>" href="<?= e(url('admin/messages')) ?>"><?= icon('mail') ?>پیام‌های فرم تماس</a>
             <a href="<?= e(url('admin/settings')) ?>"><?= icon('settings') ?>تنظیمات سایت و برند</a>
         </nav>
         <div class="admin-sidebar-bottom"><a href="<?= e(url()) ?>" target="_blank"><?= icon('external') ?>مشاهده سایت</a><form action="<?= e(url('admin/logout')) ?>" method="post"><?= csrf_field() ?><button type="submit"><?= icon('logout') ?>خروج از حساب</button></form></div>

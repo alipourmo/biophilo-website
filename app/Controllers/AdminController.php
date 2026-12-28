@@ -72,11 +72,15 @@ final class AdminController
             }
         }
         usort($recent, static fn (array $a, array $b): int => strcmp((string) $b['updated_at'], (string) $a['updated_at']));
+        $messageCount = (int) $this->db->value('SELECT COUNT(*) FROM contact_messages');
+        $recentMessages = $this->db->fetchAll('SELECT id, name, email, message, created_at FROM contact_messages ORDER BY created_at DESC LIMIT 5');
         View::page('admin.dashboard', [
             'title' => 'پیشخوان | Biophilo',
             'description' => 'آمار و فعالیت‌های پنل مدیریت',
             'stats' => $stats,
             'recent' => array_slice($recent, 0, 8),
+            'messageCount' => $messageCount,
+            'recentMessages' => $recentMessages,
             'adminUser' => $this->auth->user(),
         ], 'layouts.admin');
     }
@@ -84,6 +88,13 @@ final class AdminController
     public function resource(string $resource): void
     {
         $this->auth->require();
+        if ($resource === 'messages') {
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+                throw new HttpException(405);
+            }
+            $this->messagesList();
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Security::requireCsrf();
             if ($resource === 'settings') {
@@ -124,6 +135,9 @@ final class AdminController
     public function resourceNew(string $resource): void
     {
         $this->auth->require();
+        if ($resource === 'messages') {
+            throw new HttpException($_SERVER['REQUEST_METHOD'] === 'POST' ? 405 : 404);
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->resource($resource);
             return;
@@ -154,6 +168,24 @@ final class AdminController
     {
         $this->auth->require();
         $id = (int) $id;
+        if ($resource === 'messages') {
+            if ($action === 'view') {
+                if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                    throw new HttpException(405);
+                }
+                $this->messageView($id);
+                return;
+            }
+            if ($action === 'delete') {
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                    throw new HttpException(405);
+                }
+                Security::requireCsrf();
+                $this->deleteMessage($id);
+                return;
+            }
+            throw new HttpException(404);
+        }
         if ($resource === 'media') {
             if ($action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 Security::requireCsrf();
@@ -654,6 +686,53 @@ final class AdminController
         }
         flash('success', 'تصویر حذف شد.');
         redirect('admin/media');
+    }
+
+    private function messagesList(): void
+    {
+        $query = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
+        $params = [];
+        $where = '';
+        if ($query !== '') {
+            $where = ' WHERE name LIKE ? OR email LIKE ? OR message LIKE ?';
+            $params = array_fill(0, 3, '%' . $query . '%');
+        }
+        $rows = $this->db->fetchAll('SELECT * FROM contact_messages' . $where . ' ORDER BY created_at DESC', $params);
+        $total = (int) $this->db->value('SELECT COUNT(*) FROM contact_messages');
+        View::page('admin.messages', [
+            'title' => 'پیام‌ها و فرم‌ها | مدیریت Biophilo',
+            'description' => 'مشاهده و مدیریت پیام‌های فرم تماس',
+            'rows' => $rows,
+            'query' => $query,
+            'total' => $total,
+            'adminUser' => $this->auth->user(),
+        ], 'layouts.admin');
+    }
+
+    private function messageView(int $id): void
+    {
+        $message = $this->db->fetch('SELECT * FROM contact_messages WHERE id = ?', [$id]);
+        if (!$message) {
+            throw new HttpException(404);
+        }
+        View::page('admin.message', [
+            'title' => 'پیام از ' . $message['name'] . ' | مدیریت Biophilo',
+            'description' => 'مشاهده پیام فرم تماس',
+            'message' => $message,
+            'replyEmail' => filter_var($message['email'], FILTER_VALIDATE_EMAIL) ? $message['email'] : '',
+            'adminUser' => $this->auth->user(),
+        ], 'layouts.admin');
+    }
+
+    private function deleteMessage(int $id): void
+    {
+        $message = $this->db->fetch('SELECT id FROM contact_messages WHERE id = ?', [$id]);
+        if (!$message) {
+            throw new HttpException(404);
+        }
+        $this->db->delete('contact_messages', ['id' => $id]);
+        flash('success', 'پیام حذف شد.');
+        redirect('admin/messages');
     }
 
     private function settingsForm(): void

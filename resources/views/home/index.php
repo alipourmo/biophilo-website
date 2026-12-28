@@ -12,18 +12,9 @@
             <div class="hero-actions"><a class="button button-ghost" href="#scientific-fields">مشاهده حوزه‌های علمی <?= icon('chevron') ?></a><a class="hero-text-link" href="<?= e(url('journal')) ?>">آخرین مقالات <?= icon('arrow') ?></a></div>
             <div class="hero-quick"><span>دسترسی سریع:</span><?php foreach (array_slice($categories, 0, 4) as $category): ?><a href="<?= e(url('fields/' . $category['slug'])) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></div>
         </div>
-        <div class="hero-visual" aria-label="تصویر انتزاعی کشف علمی">
+        <div class="hero-visual" aria-label="تصویر پژوهشگر علوم زیستی در آزمایشگاه">
             <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-            <svg class="dna-illustration" viewBox="0 0 520 520" fill="none" role="img" aria-label="ساختار انتزاعی DNA و شبکه داده">
-                <defs><linearGradient id="dnaGradient" x1="100" y1="50" x2="420" y2="470" gradientUnits="userSpaceOnUse"><stop stop-color="#B6F36B"/><stop offset=".48" stop-color="#8B5CF6"/><stop offset="1" stop-color="#3B82F6"/></linearGradient><radialGradient id="nodeGradient"><stop stop-color="#F4F5FA"/><stop offset="1" stop-color="#8B5CF6"/></radialGradient></defs>
-                <circle cx="260" cy="260" r="198" stroke="#292D40" stroke-dasharray="3 12"/><circle cx="260" cy="260" r="145" stroke="#20243A"/>
-                <path d="M173 60C330 145 190 375 347 460" stroke="url(#dnaGradient)" stroke-width="5" stroke-linecap="round"/>
-                <path d="M347 60C190 145 330 375 173 460" stroke="url(#dnaGradient)" stroke-width="5" stroke-linecap="round"/>
-                <path d="M195 120h130M178 170h164M174 225h172M174 285h172M178 340h164M195 395h130" stroke="#8B5CF6" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>
-                <g fill="url(#nodeGradient)"><circle cx="173" cy="60" r="7"/><circle cx="347" cy="60" r="7"/><circle cx="173" cy="460" r="7"/><circle cx="347" cy="460" r="7"/><circle cx="260" cy="260" r="5"/></g>
-                <g fill="#B6F36B"><circle cx="95" cy="180" r="4"/><circle cx="425" cy="335" r="4"/></g>
-                <path d="m95 180 75-50M425 335l-78 50" stroke="#B6F36B" stroke-opacity=".5" stroke-dasharray="4 7"/>
-            </svg>
+            <img class="hero-photo" src="<?= e(asset('img/hero-biophilo.jpg')) ?>" alt="پژوهشگر علوم زیستی در حال بررسی نمونه DNA در آزمایشگاه" width="1536" height="1536" loading="eager" fetchpriority="high" decoding="async">
             <div class="floating-chip chip-genomics"><span class="chip-icon"><?= icon('database') ?></span><span><small>GENOMICS</small><strong>داده‌های ژنومی</strong></span></div>
             <div class="floating-chip chip-discovery"><span class="status-dot"></span><span><small>DISCOVERY</small><strong>از پرسش تا پاسخ</strong></span></div>
             <div class="visual-caption"><span class="status-dot"></span> Science discovery, made human</div>

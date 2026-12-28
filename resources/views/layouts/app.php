@@ -36,7 +36,6 @@ $footerCategories = $footerCategories ?? $headerCategories;
             <span class="brand-copy"><strong><?= e(Brand::name()) ?></strong><small><?= e(Brand::tagline()) ?></small></span>
         </a>
         <nav class="desktop-nav" aria-label="ناوبری اصلی">
-            <a class="nav-link <?= nav_active('/') ?>" href="<?= e(url()) ?>">خانه</a>
             <div class="nav-item has-mega">
                 <a class="nav-link <?= nav_active('/fields') ?>" href="<?= e(url('fields/genetics')) ?>">علوم زیستی <?= icon('chevron') ?></a>
                 <div class="mega-menu fields-mega">

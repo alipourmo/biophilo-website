@@ -13,7 +13,6 @@
             <div class="hero-quick"><span>دسترسی سریع:</span><?php foreach (array_slice($categories, 0, 4) as $category): ?><a href="<?= e(url('fields/' . $category['slug'])) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></div>
         </div>
         <div class="hero-visual" aria-label="تصویر اصلی بخش معرفی بیوفیلو">
-            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
             <img class="hero-photo" src="<?= e(asset('img/hero-biophilo_1.png')) ?>" alt="تصویر اصلی بخش معرفی بیوفیلو" width="512" height="677" loading="eager" fetchpriority="high" decoding="async">
             <div class="floating-chip chip-genomics"><span class="chip-icon"><?= icon('database') ?></span><span><small>GENOMICS</small><strong>داده‌های ژنومی</strong></span></div>
             <div class="floating-chip chip-discovery"><span class="status-dot"></span><span><small>DISCOVERY</small><strong>از پرسش تا پاسخ</strong></span></div>

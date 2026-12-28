@@ -12,9 +12,9 @@
             <div class="hero-actions"><a class="button button-ghost" href="#scientific-fields">مشاهده حوزه‌های علمی <?= icon('chevron') ?></a><a class="hero-text-link" href="<?= e(url('journal')) ?>">آخرین مقالات <?= icon('arrow') ?></a></div>
             <div class="hero-quick"><span>دسترسی سریع:</span><?php foreach (array_slice($categories, 0, 4) as $category): ?><a href="<?= e(url('fields/' . $category['slug'])) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></div>
         </div>
-        <div class="hero-visual" aria-label="تصویر پژوهشگر علوم زیستی در آزمایشگاه">
+        <div class="hero-visual" aria-label="تصویر اصلی بخش معرفی بیوفیلو">
             <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-            <img class="hero-photo" src="<?= e(asset('img/hero-biophilo.jpg')) ?>" alt="پژوهشگر علوم زیستی در حال بررسی نمونه DNA در آزمایشگاه" width="1536" height="1536" loading="eager" fetchpriority="high" decoding="async">
+            <img class="hero-photo" src="<?= e(asset('img/hero-biophilo_1.png')) ?>" alt="تصویر اصلی بخش معرفی بیوفیلو" width="512" height="677" loading="eager" fetchpriority="high" decoding="async">
             <div class="floating-chip chip-genomics"><span class="chip-icon"><?= icon('database') ?></span><span><small>GENOMICS</small><strong>داده‌های ژنومی</strong></span></div>
             <div class="floating-chip chip-discovery"><span class="status-dot"></span><span><small>DISCOVERY</small><strong>از پرسش تا پاسخ</strong></span></div>
             <div class="visual-caption"><span class="status-dot"></span> Science discovery, made human</div>
